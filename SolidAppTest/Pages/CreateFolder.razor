@@ -1,0 +1,30 @@
+﻿@page "/create-folder"
+@inject SolidAuthService SolidAuth
+<h3>Crear carpeta en el POD</h3>
+<input @bind="folderName" placeholder="Nombre de la carpeta" />
+<br />
+<br />
+<button @onclick="CreateContainer">Crear carpeta</button>
+<p>@status</p>
+@code {
+    string folderName = "";
+    string status = "";
+    async Task CreateContainer()
+    {
+        if (string.IsNullOrWhiteSpace(folderName))
+        {
+            status = "Debes ingresar un nombre";
+            return;
+        }
+        try
+        {
+            var url =
+                $"http://localhost:3000/franco/private/{folderName.Trim()}/";
+            status = await SolidAuth.CreateContainer(url);
+        }
+        catch (Exception ex)
+        {
+            status = ex.Message;
+        }
+    }
+}

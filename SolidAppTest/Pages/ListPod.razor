@@ -1,0 +1,30 @@
+﻿@page "/list-pod"
+@inject SolidAuthService SolidAuth
+<h3>:open_file_folder: Contenido del POD</h3>
+<button @onclick="Load">Cargar /private</button>
+@if (items != null)
+{
+    <ul>
+        @foreach (var item in items)
+        {
+            <li>
+                @if (item.Type == "Container")
+                {
+                    <b>@item.Name</b>
+                }
+                else
+                {
+                    <span>|_@item.Name</span>
+                }
+            </li>
+        }
+    </ul>
+}
+@code {
+    List<PodItem>? items;
+    async Task Load()
+    {
+        items = await SolidAuth.ListContainer(
+            "http://localhost:3000/franco/private/");
+    }
+}

@@ -1,0 +1,20 @@
+﻿@page "/private"
+@inject SolidAuthService SolidAuth
+<h3>Lectura privada del POD</h3>
+<button @onclick="LoadPrivate">Leer carpeta privada</button>
+<pre>@result</pre>
+@code {
+    string? result;
+    async Task LoadPrivate()
+    {
+        try
+        {
+            result = await SolidAuth.FetchText(
+                "http://localhost:3000/franco/private/");
+        }
+        catch (Exception ex)
+        {
+            result = ex.Message;
+        }
+    }
+}

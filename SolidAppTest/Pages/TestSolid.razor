@@ -1,0 +1,15 @@
+﻿@page "/test-solid"
+@inject IHttpClientFactory ClientFactory
+<h3>Test Solid</h3>
+<button @onclick="LoadProfile">Cargar perfil Solid</button>
+<pre>@result</pre>
+@code {
+    string? result;
+    async Task LoadProfile()
+    {
+        var client = ClientFactory.CreateClient("SolidClient");
+        var response = await client.GetAsync(
+            "http://localhost:3000/franco/profile/card");
+        result = await response.Content.ReadAsStringAsync();
+    }
+}

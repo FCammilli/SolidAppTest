@@ -1,0 +1,26 @@
+﻿@page "/upload"
+@inject SolidAuthService SolidAuth
+<h3>Subir archivo al POD</h3>
+<InputFile OnChange="OnFileSelected" />
+<p>@status</p>
+@code {
+    string status = "";
+    async Task OnFileSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        status = $"Archivo seleccionado: {file.Name} ({file.Size} bytes)";
+        // Leer el archivo como bytes
+        using var stream = file.OpenReadStream(maxAllowedSize: 20 * 1024 * 1024);
+        using var ms = new MemoryStream();
+        await stream.CopyToAsync(ms);
+        var bytes = ms.ToArray();
+        // Convertimos a Base64 para enviarlo a JS
+        var base64 = Convert.ToBase64String(bytes);
+        await SolidAuth.UploadBinaryFile(
+            "http://localhost:3000/franco/private/" + file.Name,
+            base64,
+            file.ContentType
+        );
+        status = ":white_check_mark: Archivo subido correctamente";
+    }
+}

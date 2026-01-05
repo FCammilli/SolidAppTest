@@ -1,0 +1,28 @@
+﻿@page "/login"
+@inject SolidAuthService SolidAuth
+@inject NavigationManager Nav
+<h3>Login Solid</h3>
+<button @onclick="Login">Login con Solid</button>
+@if (webId != null)
+{
+    <p>:white_check_mark: Logueado como:</p>
+    <pre>@webId</pre>
+}
+<p>@status</p>
+@code {
+    string status = "No autenticado";
+    string? webId;
+    protected override async Task OnInitializedAsync()
+    {
+        var logged = await SolidAuth.HandleRedirect();
+        if (logged)
+        {
+            webId = await SolidAuth.GetWebId();
+            status = "Login exitoso";
+        }
+    }
+    async Task Login()
+    {
+        await SolidAuth.Login("http://localhost:3000/");
+    }
+}
